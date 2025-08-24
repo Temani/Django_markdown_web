@@ -9,11 +9,21 @@
 </head>
 <body>
     {% block content %}
-    <form action="POST">
-        
-        <input type="text" name="title" placeholder="Title">
-    </form>
-        <p>בדיקה</p>
+    <h1 class="h4">קובץ חדש</h1>
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <label>כותרת</label>
+  <input name="title" class="form-control" required>
+
+  <label class="mt-2">תוכן Markdown (אם לא מעלים קובץ)</label>
+  <textarea name="body" class="form-control" rows="12"></textarea>
+
+  <label class="mt-2">או העלאת קובץ .md</label>
+  <input type="file" name="file" accept=".md" class="form-control">
+
+  <button class="btn btn-primary mt-3">שמירה</button>
+</form>
     {% endblock %}
 </body>
 </html>

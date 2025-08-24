@@ -1,0 +1,20 @@
+{% extends 'client/mainTemp.html' %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% block content %}
+    <div>
+    <h1 class="h5">{{ name }}</h1>
+<div class="markdown-body">
+  {{ html|safe }}
+</div>
+    </div>
+    {% endblock %}
+</body>
+</html>
