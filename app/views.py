@@ -5,48 +5,42 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import Http404
 from .utils import render_markdown_safe  # פונקציה שממירה Markdown ל-HTML (כמו שהגדרנו קודם)
+from .models import Post
+from .forms import PostForm
 
 BASE = Path(settings.MEDIA_ROOT) / "md"
 BASE.mkdir(parents=True, exist_ok=True)
 
-def homePage(request):
-    """רשימת כל קבצי ה-Markdown שמורים ב-media/md"""
-    files = sorted(p.name for p in BASE.glob("*.md"))
-    q = request.GET.get("q", "").strip()
-    if q:
-        files = [f for f in files if q.lower() in f.lower()]
-    return render(request, "client/homePage.html", {"files": files, "q": q})
+def post_list(request):
+    posts = Post.objects.filter(is_published=True).order_by("-created_at")
+    return render(request, "client/post_list.html", {"posts": posts})
 
-@staff_member_required
-def addFile(request):
-    """הוספת פוסט: או כתיבת Markdown ידנית או העלאת קובץ .md"""
-    error = None
+def post_detail(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+    content = post.body_md or ""
+    if post.file:
+        content = post.file.read().decode("utf-8")
+        post.file.seek(0)
+    html = render_markdown_safe(content)
+    return render(request, "client/post_detail.html", {"post": post, "html": html})
+
+def post_create(request):
+    form = PostForm(request.POST or None, request.FILES or None)
     if request.method == "POST":
-        title = (request.POST.get("title") or "").strip()
-        body  = request.POST.get("body") or ""
-        fobj  = request.FILES.get("file")
+        if form.is_valid():
+            try:
+                p = form.save()
+            except IntegrityError:
+                # ניסיון נוסף: הכרח בניית slug חדש
+                form.instance.slug = ""
+                p = form.save()
+            return redirect("post_detail", slug=p.slug)
+        # חשוב להציג שגיאות
+    return render(request, "client/post_form.html", {"form": form})
 
-        if not title:
-            error = "חובה למלא כותרת (משמשת כשם הקובץ)."
-        elif not body and not fobj:
-            error = "הזן טקסט Markdown או העלה קובץ .md."
-        else:
-            dest = BASE / f"{title}.md"
-            # אם קיים כבר – אפשר להחליט האם לדרוס או להחזיר שגיאה
-            # כאן נדרוס:
-            if fobj:
-                dest.write_bytes(fobj.read())
-            else:
-                dest.write_text(body, encoding="utf-8")
-            return redirect("view_file", name=dest.name)
-
-    return render(request, "client/addFile.html", {"error": error})
-
-def view_file(request, name: str):
-    """תצוגת קובץ יחיד – מרנדר Markdown ל-HTML בטוח"""
-    path = BASE / name
-    if not (path.is_file() and path.suffix.lower() == ".md"):
-        raise Http404("קובץ לא נמצא")
-    text = path.read_text(encoding="utf-8")
-    html = render_markdown_safe(text)
-    return render(request, "client/view_file.html", {"name": name, "html": html})
+def post_delete(request, slug):
+    post = get_object_or_404(Post, slug=slug)
+    if request.method == "POST":
+        post.delete()
+        return redirect("post_list")  # השם של ה־url של הדף הראשי / רשימת פוסטים
+    return render(request, "client/post_confirm_delete.html", {"post": post})

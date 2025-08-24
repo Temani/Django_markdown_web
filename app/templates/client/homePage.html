@@ -2,22 +2,25 @@
 
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  </head>
+  <body>
     {% block content %}
-    <h1 class="h4">קבצי Markdown</h1>
-<ul>
-  {% for f in files %}
-    <li><a href="{% url 'view_file' name=f %}">{{ f }}</a></li>
-  {% empty %}
-    <li>אין קבצים.</li>
-  {% endfor %}
-</ul>
-<a href="{% url 'add_file' %}">+ קובץ חדש</a>
+    <!-- templates/client/homePage.html -->
+    <div class="grid">
+      {% for post in posts %}
+      <div class="card card-note">
+        <div class="card-body">
+          <h2 class="h6"><a href="{{ post.slug }}">{{ post.title }}</a></h2>
+          <div class="meta">Markdown • קובץ</div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="alert alert-info">אין קבצים עדיין</div>
+      {% endfor %}
+    </div>
     {% endblock %}
-</body>
+  </body>
 </html>

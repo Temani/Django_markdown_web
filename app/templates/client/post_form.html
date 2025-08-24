@@ -1,0 +1,44 @@
+{% extends 'client/mainTemp.html' %}
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    {% block content %}
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h5">פוסט חדש</h1>
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            {{ form.slug.errors }}
+            <label class="form-label">כותרת</label>
+            {{ form.title }} {{ form.title.errors }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">תוכן Markdown (או העלה קובץ)</label>
+            {{ form.body_md }} {{ form.body_md.errors }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label">קובץ .md</label>
+            {{ form.file }} {{ form.file.errors }}
+          </div>
+          <div class="form-check form-switch mb-3">
+            {{ form.is_published }}
+            <label class="form-check-label ms-2">מפורסם</label>
+            {{ form.is_published.errors }}
+          </div>
+          <button class="btn btn-primary">שמירה</button>
+        </form>
+      </div>
+    </div>
+    {% endblock %}
+  </body>
+</html>

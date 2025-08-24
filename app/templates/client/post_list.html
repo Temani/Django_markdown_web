@@ -1,0 +1,32 @@
+{% extends 'client/mainTemp.html' %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+        {% block content %}
+    <!-- templates/client/homePage.html -->
+    <div class="grid">
+      {% for post in posts %}
+      <div class="card card-note">
+        <div class="card-body">
+          <h2 class="h6"><a href="p/{{post.slug}}/">{{ post.title }}</a></h2>
+          <div class="meta">Markdown • קובץ</div>
+        </div>
+        <div class="btn btn-danger">
+            <button formaction="POST">
+                <a href="p/{{post.slug}}/delete/">מחק</button>
+                
+            </div>
+      </div>
+      {% empty %}
+      <div class="alert alert-info">אין קבצים עדיין</div>
+      {% endfor %}
+    </div>
+    {% endblock %}
+</body>
+</html>

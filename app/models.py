@@ -10,9 +10,22 @@ class Post(models.Model):
     is_published = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = slugify(self.title, allow_unicode=True)
-        super().save(*args, **kwargs)
+    def _build_unique_slug(self):
+        base = slugify(self.title or "post", allow_unicode=True) or "post"
+        slug = base
+        i = 2
+        while Post.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+            slug = f"{base}-{i}"
+            i += 1
+        return slug
 
-    def __str__(self): return self.title
+    def save(self, *args, **kwargs):
+        # אם לא נמסר slug, בנה חדש; אם נמסר אבל ריק/מתנגש – תקן
+        if not self.slug:
+            self.slug = self._build_unique_slug()
+        else:
+            norm = slugify(self.slug, allow_unicode=True) or self._build_unique_slug()
+            if Post.objects.filter(slug=norm).exclude(pk=self.pk).exists():
+                norm = self._build_unique_slug()
+            self.slug = norm
+        super().save(*args, **kwargs)

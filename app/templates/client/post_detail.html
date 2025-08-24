@@ -1,5 +1,5 @@
 {% extends 'client/mainTemp.html' %}
-
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,12 +9,15 @@
 </head>
 <body>
     {% block content %}
-    <div>
-    <h1 class="h5">{{ name }}</h1>
-<div class="markdown-body">
-  {{ html|safe }}
-</div>
+    <h1 class="h4">{{ post.title }}</h1>
+
+<article class="card shadow-soft">
+  <div class="card-body">
+    <div class="markdown-body">
+      {{ html|safe }}  {# ← חשוב ה-|safe, בלי <pre> מסביב! #}
     </div>
+  </div>
+</article>
     {% endblock %}
 </body>
 </html>
